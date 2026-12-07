@@ -1,7 +1,8 @@
-
 import 'package:flutter/material.dart';
-import 'dane.dart';
+import 'package:flutter/services.dart';
 import 'szczegoly.dart';
+import 'produkt.dart';
+import 'dart:convert';
 
 void main() => runApp(const MyApp());
 
@@ -12,7 +13,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.deepPurple),
+      theme: ThemeData(
+        colorSchemeSeed: Colors.deepPurple,
+      ),
       home: const Sklep(),
     );
   }
@@ -29,14 +32,22 @@ class _SklepState extends State<Sklep> {
   final ScrollController kontroler = ScrollController();
 
   bool przewinieto = false;
+  bool ladowanie = true;
+
+  String? blad;
+
   int towaryWKoszyku = 0;
   int wybranaZakladka = 0;
+
+  List<Produkt> produkty = [];
 
   final Set<int> ulubione = {};
 
   @override
   void initState() {
     super.initState();
+
+    wczytajProdukty();
 
     kontroler.addListener(() {
       final bool nowaWartosc = kontroler.offset > 0;
@@ -55,6 +66,35 @@ class _SklepState extends State<Sklep> {
     super.dispose();
   }
 
+  Future<void> wczytajProdukty() async {
+    try {
+      final String jsonString =
+          await rootBundle.loadString('assets/data/produkty.json');
+
+      final List<dynamic> dane = jsonDecode(jsonString);
+
+      final List<Produkt> lista = dane.map((element) {
+        return Produkt.fromJson(
+          element as Map<String, dynamic>,
+        );
+      }).toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        produkty = lista;
+        ladowanie = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        blad = e.toString();
+        ladowanie = false;
+      });
+    }
+  }
+
   void przelaczUlubione(int index) {
     setState(() {
       if (ulubione.contains(index)) {
@@ -66,15 +106,17 @@ class _SklepState extends State<Sklep> {
   }
 
   Future<void> otworzProdukt(int i) async {
-    final produkt = produkty[i];
+    final Produkt produkt = produkty[i];
 
     final wynik = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => Szczegoly(
-          nazwa: produkt['nazwa'],
-          cena: produkt['cena'],
-          obrazek: produkt['obrazek'],
+          nazwa: produkt.nazwa,
+          ocena: produkt.ocena,
+          cena: produkt.cena,
+          opis: produkt.opis,
+          obrazek: produkt.obrazek,
         ),
       ),
     );
@@ -89,7 +131,7 @@ class _SklepState extends State<Sklep> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Dodano produkt do koszyka! ${produkt['nazwa']}',
+            'Dodano produkt do koszyka! ${produkt.nazwa}',
           ),
         ),
       );
@@ -121,7 +163,9 @@ class _SklepState extends State<Sklep> {
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               scrollDirection: Axis.horizontal,
-              itemCount: produkty.length < 5 ? produkty.length : 5,
+              itemCount: produkty.length < 5
+                  ? produkty.length
+                  : 5,
               separatorBuilder: (context, i) =>
                   const SizedBox(width: 12),
               itemBuilder: (context, i) {
@@ -142,10 +186,11 @@ class _SklepState extends State<Sklep> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(16),
                       child: Image.network(
-                        produkty[i]['obrazek'],
+                        produkty[i].obrazek,
                         fit: BoxFit.cover,
                         loadingBuilder: (context, child, progress) {
                           if (progress == null) return child;
+
                           return const Center(
                             child: CircularProgressIndicator(),
                           );
@@ -162,7 +207,6 @@ class _SklepState extends State<Sklep> {
           ),
         ),
 
-       
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -185,9 +229,41 @@ class _SklepState extends State<Sklep> {
 
             return Card(
               child: ListTile(
-                leading: const Icon(Icons.shopping_cart),
-                title: Text(produkt['nazwa']),
-                trailing: Text('${produkt['cena']} zł'),
+                leading: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      produkt.obrazek,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+
+                        return const Center(
+                          child: CircularProgressIndicator(),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Icon(Icons.broken_image);
+                      },
+                    ),
+                  ),
+                ),
+                title: Text(
+                  produkt.nazwa,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: Text(
+                  '${produkt.cena} zł • ocena: '
+                  '${produkt.ocena.toStringAsFixed(1)}',
+                ),
+                trailing: const Icon(Icons.arrow_forward_ios),
                 onTap: () => otworzProdukt(i),
               ),
             );
@@ -216,7 +292,7 @@ class _SklepState extends State<Sklep> {
             fit: StackFit.expand,
             children: [
               Image.network(
-                produkty[i]['obrazek'],
+                produkty[i].obrazek,
                 fit: BoxFit.cover,
               ),
               Positioned(
@@ -234,7 +310,9 @@ class _SklepState extends State<Sklep> {
                         polubione
                             ? Icons.favorite
                             : Icons.favorite_border,
-                        color: polubione ? Colors.red : Colors.black,
+                        color: polubione
+                            ? Colors.red
+                            : Colors.black,
                       ),
                     ),
                   ),
@@ -248,33 +326,40 @@ class _SklepState extends State<Sklep> {
   }
 
   Widget informacjeBody() {
-  return Center(
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          'To jest przykładowa aplikacja',
-          style: TextStyle(
-            fontSize: 22,
+    final double srednia = produkty.isEmpty
+        ? 0
+        : produkty.map((p) => p.ocena).reduce((a, b) => a + b) /
+            produkty.length;
+
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'To jest przykładowa aplikacja',
+            style: TextStyle(fontSize: 22),
           ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          'Produkty: 12',
-          style: const TextStyle(fontSize: 18),
-        ),
-        Text(
-          'Ulubione: ${ulubione.length}',
-          style: const TextStyle(fontSize: 18),
-        ),
-        Text(
-          'W koszyku: $towaryWKoszyku',
-          style: const TextStyle(fontSize: 18),
-        ),
-      ],
-    ),
-  );
-}
+          const SizedBox(height: 20),
+          Text(
+            'Produkty: ${produkty.length}',
+            style: const TextStyle(fontSize: 16),
+          ),
+          Text(
+            'Ulubione: ${ulubione.length}',
+            style: const TextStyle(fontSize: 16),
+          ),
+          Text(
+            'W koszyku: $towaryWKoszyku',
+            style: const TextStyle(fontSize: 16),
+          ),
+          Text(
+            'Średnia ocen: ${srednia.toStringAsFixed(1)}',
+            style: const TextStyle(fontSize: 16),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -319,14 +404,27 @@ class _SklepState extends State<Sklep> {
         ],
       ),
 
-      body: IndexedStack(
-        index: wybranaZakladka,
-        children: [
-          sklepBody(),
-          galeriaBody(),
-          informacjeBody(),
-        ],
-      ),
+
+      body: ladowanie
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : blad != null
+              ? Center(
+                  child: Text('Błąd wczytywania'),
+                )
+              : produkty.isEmpty
+                  ? const Center(
+                      child: Text('Nie udało się wczytać produktów'),
+                    )
+                  : IndexedStack(
+                      index: wybranaZakladka,
+                      children: [
+                        sklepBody(),
+                        galeriaBody(),
+                        informacjeBody(),
+                      ],
+                    ),
 
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: wybranaZakladka,

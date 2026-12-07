@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 class Szczegoly extends StatelessWidget {
 
-  const Szczegoly({super.key, required this.nazwa, required this.cena, required this.obrazek});
+  const Szczegoly({super.key, required this.nazwa, required this.ocena, required this.cena, required this.obrazek, required this.opis});
 
   final String nazwa;
   final int cena;
+  final double ocena;
   final String obrazek;
+  final String opis;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +61,16 @@ class Szczegoly extends StatelessWidget {
                     fontSize: 22,
                     color: Colors.deepPurple,
                   ),
+                ),
+                Row(
+                  children: [
+                    const Icon(Icons.star, size: 16, color: Colors.amberAccent),
+                    Text('Ocena: ${ocena.toStringAsFixed(1)}', style: const TextStyle(fontSize: 16),),
+                  ]
+                ),
+                Text(opis, 
+                style: const TextStyle(
+                    fontSize: 16,)
                 ),
                 SizedBox(
                   width: double.infinity,

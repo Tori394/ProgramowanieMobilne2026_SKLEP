@@ -1,0 +1,85 @@
+[
+  {
+    "nazwa": "Zegarek sportowy",
+    "ocena": 4.7,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Słuchawki bezprzewodowe",
+    "ocena": 4.5,
+    "cena": 199,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Buty do biegania",
+    "ocena": 4.8,
+    "cena": 289,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Aparat natychmiastowy",
+    "ocena": 4.3,
+    "cena": 459,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Okulary przeciwsłoneczne",
+    "ocena": 4.2,
+    "cena": 129,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Półbuty zamszowe",
+    "ocena": 4.1,
+    "cena": 239,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1560343090-f0409e92791a?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Buty treningowe",
+    "ocena": 4.6,
+    "cena": 259,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Perfumy",
+    "ocena": 4.9,
+    "cena": 389,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Smartwatch",
+    "ocena": 4.8,
+    "cena": 899,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Taboret drewniany",
+    "ocena": 3.9,
+    "cena": 149,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1503602642458-232111445657?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Laptop",
+    "ocena": 4.5,
+    "cena": 4299,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=300&fit=crop"
+  },
+  {
+    "nazwa": "Okulary w złotej oprawce",
+    "ocena": 4.4,
+    "cena": 179,
+    "opis": "Opis produktu",
+    "obrazek": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=400&h=300&fit=crop"
+  }
+]
