@@ -3,8 +3,17 @@ import 'package:flutter/services.dart';
 import 'szczegoly.dart';
 import 'produkt.dart';
 import 'dart:convert';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-void main() => runApp(const MyApp());
+Future<void> main() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+  );
+ runApp(const MyApp());
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -30,6 +39,7 @@ class Sklep extends StatefulWidget {
 
 class _SklepState extends State<Sklep> {
   final ScrollController kontroler = ScrollController();
+  final TextEditingController opiniaKontroler = TextEditingController();
 
   bool przewinieto = false;
   bool ladowanie = true;
@@ -42,6 +52,9 @@ class _SklepState extends State<Sklep> {
   List<Produkt> produkty = [];
 
   final Set<int> ulubione = {};
+
+  final db = FirebaseFirestore.instance;
+  String? bladOpinii;
 
   @override
   void initState() {
@@ -63,6 +76,7 @@ class _SklepState extends State<Sklep> {
   @override
   void dispose() {
     kontroler.dispose();
+    opiniaKontroler.dispose();
     super.dispose();
   }
 
@@ -136,6 +150,36 @@ class _SklepState extends State<Sklep> {
         ),
       );
     }
+  }
+
+  Future<void> dodajOpinie() async {
+    final String tekst = opiniaKontroler.text.trim();
+
+    if (tekst.length < 10) {
+      setState(() {
+        bladOpinii = 'Co najmniej 10 znaków';
+      });
+      return;
+    }
+
+    final RegExp maLitere = RegExp(r'\p{L}', unicode: true);
+    if (!maLitere.hasMatch(tekst)) {
+      setState(() {
+        bladOpinii = 'Opinia musi zawierać litery';
+      });
+      return;
+    }
+
+    setState(() {
+      bladOpinii = null;
+    });
+
+    await db.collection('opinie').add({
+      'tekst': tekst,
+      'utworzono': DateTime.now(),
+    });
+
+    opiniaKontroler.clear();
   }
 
   Widget sklepBody() {
@@ -361,6 +405,122 @@ class _SklepState extends State<Sklep> {
     );
   }
 
+  Widget opinieBody() {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: opiniaKontroler,
+                  maxLength: 200,
+                  onChanged: (context) {
+                    if (bladOpinii != null) {
+                      setState(() {
+                        bladOpinii = null;
+                      });
+                    }
+                  },
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    labelText: 'Twoja opinia',
+                    errorText: bladOpinii,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: dodajOpinie,
+                child: const Text('Dodaj'),
+              ),
+            ],
+          ),
+          Expanded(
+          child: StreamBuilder(
+            stream: db.collection('opinie')
+            .orderBy('utworzono', descending: true)
+            .snapshots(),
+            builder: (contet, snapshot) {
+              if (snapshot.hasError) {
+                return Center(
+                  child: Text('Błąd: ${snapshot.error}'),
+                );
+              }
+
+              if (!snapshot.hasData) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
+              final dokumenty = snapshot.data!.docs;
+
+              if (dokumenty.isEmpty) {
+                return const Center(
+                  child: Text('Nie ma jeszcze opinii'),
+                );
+              }
+
+              return ListView.builder(
+                itemCount: dokumenty.length,
+                itemBuilder: (context, i) {
+
+                  final dokument = dokumenty[i];
+
+                  final t = dokument['utworzono'] as Timestamp;
+                  final data = t.toDate();
+
+                   final dzien = data.day.toString().padLeft(2, '0');
+                   final miesiac = data.month.toString().padLeft(2, '0');
+                   final rok = data.year;
+                   final godzina = data.hour.toString().padLeft(2, '0');
+                   final minuta = data.minute.toString().padLeft(2, '0');
+
+                   final sformData =
+                       '$dzien.$miesiac.$rok $godzina:$minuta';
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.chat),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(dokument['tekst']),
+                              Text(
+                                sformData,
+                                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete),
+                          onPressed: () {
+                            db.collection('opinie')
+                              .doc(dokument.id)
+                              .delete();
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+          )
+        ],      
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -371,7 +531,10 @@ class _SklepState extends State<Sklep> {
               ? (przewinieto ? 'Przewinięto' : 'Sklep')
               : wybranaZakladka == 1
                   ? 'Galeria: ulubione ${ulubione.length}'
-                  : 'Info',
+                  : wybranaZakladka == 2
+                    ? 'Info'
+                    : 'Opinie'
+                  
         ),
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
@@ -423,10 +586,12 @@ class _SklepState extends State<Sklep> {
                         sklepBody(),
                         galeriaBody(),
                         informacjeBody(),
+                        opinieBody(),
                       ],
                     ),
 
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
         currentIndex: wybranaZakladka,
         onTap: (index) {
           setState(() {
@@ -449,6 +614,10 @@ class _SklepState extends State<Sklep> {
             icon: Icon(Icons.info),
             label: 'Info',
           ),
+          BottomNavigationBarItem(
+          icon: Icon(Icons.forum),
+          label: 'Opinie',
+        ),
         ],
       ),
     );

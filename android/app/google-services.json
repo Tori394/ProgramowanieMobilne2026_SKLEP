@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "59859028776",
+    "project_id": "pm-sklep-lab10",
+    "storage_bucket": "pm-sklep-lab10.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:59859028776:android:1bf586c8d028ecc7325e1d",
+        "android_client_info": {
+          "package_name": "com.example.sklep"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDq4rTSqwAOtZt0qMz4uYdYbVzOeDuh0c8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
